@@ -118,6 +118,9 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 [data-mode="desktop"] .modal{align-items:center;justify-content:center}
 [data-mode="desktop"] .mbox{max-width:420px;border-radius:22px}
 .poster>.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.hero>.pv,.cover>.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.cover>h2{z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 60%)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -138,7 +141,7 @@ async function probe(s,n){if(s.v[n]!==undefined)return s.v[n];let r=false;for(co
 const st={tab:'home',view:null,fav:new Set(),vip:false,q:'',genre:'Semua',prog:{1:{ep:2,p:.6}}};
 let timer=null,paused=false,startT=0,elapsed=0,toastT=null;
 const $=s=>document.querySelector(s),app=$('#app'),V=$('#view');
-const poster=(s,x='')=>`<div class="poster" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})">${s.v[1]?`<video class="pv" src="${s.v[1]}#t=0.5" preload="metadata" muted playsinline></video>`:''}<span>${s.t}</span>${x?`<i class="tag">${x}</i>`:''}</div>`;
+const poster=(s,x='')=>`<div class="poster" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})">${s.img?`<img class="pv" src="${s.img}" alt="" loading="lazy" onerror="this.remove()">`:(s.v[1]?`<video class="pv" src="${s.v[1]}#t=0.5" preload="metadata" muted playsinline></video>`:'')}<span>${s.t}</span>${x?`<i class="tag">${x}</i>`:''}</div>`;
 const card=s=>`<button class="card" data-open="${s.id}" aria-label="${s.t}">${poster(s,s.id>=4?'Baru':'')}<small>${s.g} · ${s.n} episode</small></button>`;
 
 function nav(){
@@ -148,7 +151,7 @@ function nav(){
 function home(){
   const f=S[0],cw=S.find(s=>st.prog[s.id]);
   V.innerHTML=`<div class="pad top"><div class="logo">Dracin<b>Ku</b></div></div>
-  <div class="hero-wrap">${S.slice(0,3).map(h=>`<button class="hero" data-open="${h.id}" style="background:linear-gradient(160deg,${h.c[0]},${h.c[1]})"><span class="gen">${h.g}</span><h2>${h.t}</h2><p>${h.d}</p><span class="cta">Tonton sekarang</span></button>`).join('')}</div><div class="dots">${S.slice(0,3).map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>
+  <div class="hero-wrap">${S.slice(0,3).map(h=>`<button class="hero" data-open="${h.id}" style="background:linear-gradient(160deg,${h.c[0]},${h.c[1]})">${h.img?`<img class="pv" src="${h.img}" alt="" onerror="this.remove()">`:''}<span class="gen">${h.g}</span><span class="gen">${h.g}</span><h2>${h.t}</h2><p>${h.d}</p><span class="cta">Tonton sekarang</span></button>`).join('')}</div><div class="dots">${S.slice(0,3).map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>
   ${cw?`<h3>Lanjut menonton</h3><div class="row"><button class="card" data-play="${cw.id}:${st.prog[cw.id].ep}">${poster(cw)}<small>Episode ${st.prog[cw.id].ep}</small><div class="bar"><i style="width:${st.prog[cw.id].p*100}%"></i></div></button></div>`:''}
   <h3>Terbaru</h3><div class="row">${S.slice().reverse().map(card).join('')}</div>
   <h3>Terpopuler minggu ini</h3><div class="row">${S.map((s,i)=>`<button class="card rank" data-open="${s.id}" aria-label="Peringkat ${i+1}: ${s.t}">${poster(s)}<b class="no">${i+1}</b><small>${s.g} · ${s.n} episode</small></button>`).join('')}</div>`;
@@ -173,7 +176,7 @@ function detail(id){
   const s=S.find(x=>x.id===id),cur=(st.prog[id]||{ep:1}).ep;st.view={t:'detail',id};
   let el=$('#sheet');if(!el){el=document.createElement('div');el.id='sheet';el.className='sheet';app.appendChild(el)}
   el.innerHTML=`<button class="back" data-close aria-label="Kembali">❮</button>
-  <div class="cover" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})"><h2>${s.t}</h2></div>
+  <div class="cover" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})">${s.img?`<img class="pv" src="${s.img}" alt="" onerror="this.remove()">`:''}<h2>${s.t}</h2></div>
   <p class="meta">${s.g} · ${s.n} episode · Episode 1–${FREE} gratis</p><p class="syn">${s.d}</p>
   <div class="btns"><button class="pri" data-play="${id}:${cur}">Tonton episode ${cur}</button><button class="sec" data-fav="${id}" aria-pressed="${st.fav.has(id)}">${st.fav.has(id)?'Tersimpan':'Simpan'}</button></div>
   <h3>Daftar episode</h3><div class="eps">${Array.from({length:s.n},(_,i)=>{const n=i+1,lk=n>FREE&&!st.vip;return `<button class="ep ${n===cur?'now':''}" data-play="${id}:${n}" aria-label="Episode ${n}${lk?' (VIP)':''}">${n}${lk?'<em>VIP</em>':''}</button>`}).join('')}</div>`;
