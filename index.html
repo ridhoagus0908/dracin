@@ -118,6 +118,8 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 [data-mode="desktop"] .modal{align-items:center;justify-content:center}
 [data-mode="desktop"] .mbox{max-width:420px;border-radius:22px}
 .poster>.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.player::before{z-index:1}
+.player>.back,.player>.sub,.player>.rail,.player>.pinfo,.player>.demo,.player>.pause{z-index:2}
 .hero>.pv,.cover>.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .cover>h2{z-index:1;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.55),transparent 60%)}
@@ -128,7 +130,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 <div id="app"><main id="view"></main><nav id="nav"></nav></div>
 <script>
 const S=[
-{id:1,img:'poster/s1.jpg.webp't:'CEO yang menyamar',g:'Balas dendam',n:6,c:['#ff4d6d','#3a0f4a'],d:'Karyawan magang yang selalu dihina ternyata pemilik 51% saham perusahaan. Hari rapat direksi itu, semuanya berbalik.',l:['“Perusahaan ini tidak butuh sampah sepertimu.”','“Tuan Lin, saham 51% sudah resmi atas nama Anda.”','“Tidak mungkin… kamu pemegang saham baru?!”','“Mulai hari ini, kamu yang membereskan mejamu.”']},
+{id:1,t:'CEO yang menyamar',g:'Balas dendam',n:6,c:['#ff4d6d','#3a0f4a'],d:'Karyawan magang yang selalu dihina ternyata pemilik 51% saham perusahaan. Hari rapat direksi itu, semuanya berbalik.',l:['“Perusahaan ini tidak butuh sampah sepertimu.”','“Tuan Lin, saham 51% sudah resmi atas nama Anda.”','“Tidak mungkin… kamu pemegang saham baru?!”','“Mulai hari ini, kamu yang membereskan mejamu.”']},
 {id:2,t:'Istri Rahasia Sang CEO',g:'Romansa',n:8,c:['#7b2ff7','#f107a3'],d:'Menikah kontrak dengan CEO dingin, ia harus menyembunyikan status itu dari seluruh kantor.',l:['“Jangan jatuh cinta padaku. Itu perjanjiannya.”','“Kenapa cincin itu ada di jarimu?”','“Aku tidak pernah bilang kontrak ini berakhir.”']},
 {id:3,t:'Kembalinya Sang Pendekar',g:'Laga',n:10,c:['#0f9b8e','#0b2545'],d:'Sepuluh tahun menghilang, pendekar terkuat kembali ke desa yang dulu mengusirnya.',l:['“Sepuluh tahun. Kalian masih ingat aku?”','“Pedang itu… tidak mungkin!”','“Aku datang bukan untuk balas dendam.”']},
 {id:4,t:'Bos Kecilku',g:'Komedi',n:7,c:['#ffb703','#d00000'],d:'Anak sembilan tahun mendadak jadi bos besar, dan semua orang dewasa harus menurut.',l:['“Rapat dimulai. Jangan lupa bawa camilan.”','“Siapa yang berani menunda proyekku?”','“Bu, ini bukan permainan. Ini perusahaan.”']},
@@ -138,6 +140,8 @@ const FREE=3,DEMO_MS=10000;
 S.forEach(s=>s.v={});
 const cand=(s,n)=>[`video/s${s.id}-e${n}.mp4`,`s${s.id}-e${n}.mp4`,`s${s.id}-e${n}.mp4.mp4`,...(s.id==1&&n==1?['ep1.mp4.mp4','ep1.mp4']:[])];
 async function probe(s,n){if(s.v[n]!==undefined)return s.v[n];let r=false;for(const u of cand(s,n)){try{const x=await fetch(u,{method:'HEAD'});if(x.ok){r=u;break}}catch(e){break}}s.v[n]=r;return r}
+const IMGX=['jpg','jpeg','png','webp','jpg.webp','jpg.jpg','jpeg.jpg','png.png','webp.webp'];
+async function probeImg(s){if(s.img!==undefined)return s.img;let r=false;for(const x of IMGX){const u=`poster/s${s.id}.${x}`;try{const a=await fetch(u,{method:'HEAD'});if(a.ok){r=u;break}}catch(e){break}}s.img=r;return r}
 const st={tab:'home',view:null,fav:new Set(),vip:false,q:'',genre:'Semua',prog:{1:{ep:2,p:.6}}};
 let timer=null,paused=false,startT=0,elapsed=0,toastT=null;
 const $=s=>document.querySelector(s),app=$('#app'),V=$('#view');
@@ -151,7 +155,7 @@ function nav(){
 function home(){
   const f=S[0],cw=S.find(s=>st.prog[s.id]);
   V.innerHTML=`<div class="pad top"><div class="logo">Dracin<b>Ku</b></div></div>
-  <div class="hero-wrap">${S.slice(0,3).map(h=>`<button class="hero" data-open="${h.id}" style="background:linear-gradient(160deg,${h.c[0]},${h.c[1]})">${h.img?`<img class="pv" src="${h.img}" alt="" onerror="this.remove()">`:''}<span class="gen">${h.g}</span><span class="gen">${h.g}</span><h2>${h.t}</h2><p>${h.d}</p><span class="cta">Tonton sekarang</span></button>`).join('')}</div><div class="dots">${S.slice(0,3).map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>
+  <div class="hero-wrap">${S.slice(0,3).map(h=>`<button class="hero" data-open="${h.id}" style="background:linear-gradient(160deg,${h.c[0]},${h.c[1]})">${h.img?`<img class="pv" src="${h.img}" alt="" onerror="this.remove()">`:''}<span class="gen">${h.g}</span><h2>${h.t}</h2><p>${h.d}</p><span class="cta">Tonton sekarang</span></button>`).join('')}</div><div class="dots">${S.slice(0,3).map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>
   ${cw?`<h3>Lanjut menonton</h3><div class="row"><button class="card" data-play="${cw.id}:${st.prog[cw.id].ep}">${poster(cw)}<small>Episode ${st.prog[cw.id].ep}</small><div class="bar"><i style="width:${st.prog[cw.id].p*100}%"></i></div></button></div>`:''}
   <h3>Terbaru</h3><div class="row">${S.slice().reverse().map(card).join('')}</div>
   <h3>Terpopuler minggu ini</h3><div class="row">${S.map((s,i)=>`<button class="card rank" data-open="${s.id}" aria-label="Peringkat ${i+1}: ${s.t}">${poster(s)}<b class="no">${i+1}</b><small>${s.g} · ${s.n} episode</small></button>`).join('')}</div>`;
@@ -190,11 +194,11 @@ function play(id,n){
   el.className='player';el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Ketuk untuk jeda atau lanjut');
   el.style.background=`linear-gradient(170deg,${s.c[0]},${s.c[1]} 70%,#000)`;
   el.innerHTML=`<button class="back" data-closep aria-label="Tutup pemutar" style="top:calc(12px + env(safe-area-inset-top,0px))">❮</button>${s.v&&s.v[n]?'':`<span class="demo">Demo ${DEMO_MS/1000} detik</span>`}
-  ${s.v&&s.v[n]?`<video id="vid" src="${s.v[n]}" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1"></video>`:''}<div class="sub" id="sub"></div><div class="pause" id="pz" hidden>▶</div>
+  ${s.v&&s.v[n]?`<video id="vid" src="${s.v[n]}" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0" preload="auto"></video>`:''}<div class="sub" id="sub"></div><div class="pause" id="pz" hidden>▶</div>
   <div class="rail"><button data-fav="${id}" aria-pressed="${st.fav.has(id)}" aria-label="Simpan ke favorit">♥</button><button data-eps="${id}" aria-label="Daftar episode">☰</button></div>
   <div class="pinfo"><h2>${s.t}</h2><p>Episode ${n} dari ${s.n}${n===FREE&&!st.vip?' · berikutnya VIP':''}</p><div class="pbar"><i id="pb"></i></div></div>`;
   const vv=$('#vid');
-  if(vv){$('#sub').remove();vv.ontimeupdate=()=>{const p=vv.duration?vv.currentTime/vv.duration:0;$('#pb').style.width=p*100+'%';st.prog[s.id]={ep:n,p}};vv.onended=()=>{if(n<s.n)play(s.id,n+1);else toast('Tamat. Ketuk ❮ untuk kembali')};vv.play().catch(()=>{paused=true;$('#pz').hidden=false})}
+  if(vv){$('#sub').remove();vv.ontimeupdate=()=>{const p=vv.duration?vv.currentTime/vv.duration:0;$('#pb').style.width=p*100+'%';st.prog[s.id]={ep:n,p}};vv.onended=()=>{if(n<s.n)play(s.id,n+1);else toast('Tamat. Ketuk ❮ untuk kembali')};vv.onerror=()=>{if($('#vid')!==vv)return;s.v[n]=false;toast('Video tidak bisa diputar, tampil demo');play(s.id,n)};vv.play().catch(e=>{if(e&&e.name==='NotAllowedError'){paused=true;$('#pz').hidden=false}})}
   else{startT=performance.now();tick(s,n);}
 }
 function tick(s,n){
@@ -241,6 +245,7 @@ addEventListener('resize',()=>{if(innerWidth<700&&mode!=='mobile')setMode('mobil
 setMode(mode);
 render();
 S.forEach(s=>probe(s,1).then(u=>{if(u&&st.tab==='home')render()}));
+S.forEach(s=>probeImg(s).then(u=>{if(u&&st.tab==='home')render()}));
 </script>
 </body>
 </html>
