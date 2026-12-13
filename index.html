@@ -117,6 +117,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 [data-mode="desktop"] .player{left:50%;right:auto;width:min(440px,100%);transform:translateX(-50%);box-shadow:0 0 0 100vmax rgba(0,0,0,.88)}
 [data-mode="desktop"] .modal{align-items:center;justify-content:center}
 [data-mode="desktop"] .mbox{max-width:420px;border-radius:22px}
+.poster>.pv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -124,7 +125,7 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 <div id="app"><main id="view"></main><nav id="nav"></nav></div>
 <script>
 const S=[
-{id:1,t:'Pemegang Saham Baru',g:'Balas dendam',n:6,c:['#ff4d6d','#3a0f4a'],d:'Karyawan magang yang selalu dihina ternyata pemilik 51% saham perusahaan. Hari rapat direksi itu, semuanya berbalik.',l:['“Perusahaan ini tidak butuh sampah sepertimu.”','“Tuan Lin, saham 51% sudah resmi atas nama Anda.”','“Tidak mungkin… kamu pemegang saham baru?!”','“Mulai hari ini, kamu yang membereskan mejamu.”']},
+{id:1,v:{1:'ep1.mp4.mp4'},t:'Pemegang Saham Baru',g:'Balas dendam',n:6,c:['#ff4d6d','#3a0f4a'],d:'Karyawan magang yang selalu dihina ternyata pemilik 51% saham perusahaan. Hari rapat direksi itu, semuanya berbalik.',l:['“Perusahaan ini tidak butuh sampah sepertimu.”','“Tuan Lin, saham 51% sudah resmi atas nama Anda.”','“Tidak mungkin… kamu pemegang saham baru?!”','“Mulai hari ini, kamu yang membereskan mejamu.”']},
 {id:2,t:'Istri Rahasia Sang CEO',g:'Romansa',n:8,c:['#7b2ff7','#f107a3'],d:'Menikah kontrak dengan CEO dingin, ia harus menyembunyikan status itu dari seluruh kantor.',l:['“Jangan jatuh cinta padaku. Itu perjanjiannya.”','“Kenapa cincin itu ada di jarimu?”','“Aku tidak pernah bilang kontrak ini berakhir.”']},
 {id:3,t:'Kembalinya Sang Pendekar',g:'Laga',n:10,c:['#0f9b8e','#0b2545'],d:'Sepuluh tahun menghilang, pendekar terkuat kembali ke desa yang dulu mengusirnya.',l:['“Sepuluh tahun. Kalian masih ingat aku?”','“Pedang itu… tidak mungkin!”','“Aku datang bukan untuk balas dendam.”']},
 {id:4,t:'Bos Kecilku',g:'Komedi',n:7,c:['#ffb703','#d00000'],d:'Anak sembilan tahun mendadak jadi bos besar, dan semua orang dewasa harus menurut.',l:['“Rapat dimulai. Jangan lupa bawa camilan.”','“Siapa yang berani menunda proyekku?”','“Bu, ini bukan permainan. Ini perusahaan.”']},
@@ -134,7 +135,7 @@ const FREE=3,DEMO_MS=10000;
 const st={tab:'home',view:null,fav:new Set(),vip:false,q:'',genre:'Semua',prog:{1:{ep:2,p:.6}}};
 let timer=null,paused=false,startT=0,elapsed=0,toastT=null;
 const $=s=>document.querySelector(s),app=$('#app'),V=$('#view');
-const poster=(s,x='')=>`<div class="poster" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})"><span>${s.t}</span>${x?`<i class="tag">${x}</i>`:''}</div>`;
+const poster=(s,x='')=>`<div class="poster" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})">${s.v?`<video class="pv" src="${s.v[1]}#t=0.5" preload="metadata" muted playsinline></video>`:''}<span>${s.t}</span>${x?`<i class="tag">${x}</i>`:''}</div>`;
 const card=s=>`<button class="card" data-open="${s.id}" aria-label="${s.t}">${poster(s,s.id>=4?'Baru':'')}<small>${s.g} · ${s.n} episode</small></button>`;
 
 function nav(){
@@ -181,11 +182,13 @@ function play(id,n){
   let el=$('#player');if(!el){el=document.createElement('div');el.id='player';app.appendChild(el)}
   el.className='player';el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Ketuk untuk jeda atau lanjut');
   el.style.background=`linear-gradient(170deg,${s.c[0]},${s.c[1]} 70%,#000)`;
-  el.innerHTML=`<button class="back" data-closep aria-label="Tutup pemutar" style="top:calc(12px + env(safe-area-inset-top,0px))">❮</button><span class="demo">Demo ${DEMO_MS/1000} detik</span>
-  <div class="sub" id="sub"></div><div class="pause" id="pz" hidden>▶</div>
+  el.innerHTML=`<button class="back" data-closep aria-label="Tutup pemutar" style="top:calc(12px + env(safe-area-inset-top,0px))">❮</button>${s.v&&s.v[n]?'':`<span class="demo">Demo ${DEMO_MS/1000} detik</span>`}
+  ${s.v&&s.v[n]?`<video id="vid" src="${s.v[n]}" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1"></video>`:''}<div class="sub" id="sub"></div><div class="pause" id="pz" hidden>▶</div>
   <div class="rail"><button data-fav="${id}" aria-pressed="${st.fav.has(id)}" aria-label="Simpan ke favorit">♥</button><button data-eps="${id}" aria-label="Daftar episode">☰</button></div>
   <div class="pinfo"><h2>${s.t}</h2><p>Episode ${n} dari ${s.n}${n===FREE&&!st.vip?' · berikutnya VIP':''}</p><div class="pbar"><i id="pb"></i></div></div>`;
-  startT=performance.now();tick(s,n);
+  const vv=$('#vid');
+  if(vv){$('#sub').remove();vv.ontimeupdate=()=>{const p=vv.duration?vv.currentTime/vv.duration:0;$('#pb').style.width=p*100+'%';st.prog[s.id]={ep:n,p}};vv.onended=()=>{if(n<s.n)play(s.id,n+1);else toast('Tamat. Ketuk ❮ untuk kembali')};vv.play().catch(()=>{paused=true;$('#pz').hidden=false})}
+  else{startT=performance.now();tick(s,n);}
 }
 function tick(s,n){
   timer=requestAnimationFrame(()=>{
@@ -198,7 +201,7 @@ function tick(s,n){
     tick(s,n);
   });
 }
-function stop(){if(timer)cancelAnimationFrame(timer);timer=null}
+function stop(){if(timer)cancelAnimationFrame(timer);timer=null;const v=$('#vid');if(v){v.pause();v.removeAttribute('src');v.load()}}
 function closePlayer(){stop();const p=$('#player');if(p)p.remove();st.view=st.view&&st.view.t==='play'?null:st.view;const sh=$('#sheet');if(sh)detail(parseInt(sh.dataset.id||0)||S[0].id);render()}
 function vipModal(id,n){
   const m=document.createElement('div');m.className='modal';m.id='modal';
@@ -221,7 +224,7 @@ app.addEventListener('click',e=>{
   if(t.dataset.genre){st.genre=t.dataset.genre;search();return}
   if(t.dataset.vip){st.vip=true;$('#modal').remove();const[a,b]=t.dataset.vip.split(':').map(Number);toast('VIP aktif (demo)');play(a,b);return}
   if(t.hasAttribute('data-nomodal')){$('#modal').remove();return}
-  if(t.id==='player'){paused=!paused;$('#pz').hidden=!paused}
+  if(t.id==='player'){paused=!paused;$('#pz').hidden=!paused;const v=$('#vid');if(v){paused?v.pause():v.play()}}
 });
 const mb=document.createElement('button');mb.className='modebtn';document.body.appendChild(mb);
 let mode=innerWidth>=900?'desktop':'mobile';
