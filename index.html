@@ -141,7 +141,7 @@ S.forEach(s=>s.v={});
 const cand=(s,n)=>[`video/s${s.id}-e${n}.mp4`,`s${s.id}-e${n}.mp4`,`s${s.id}-e${n}.mp4.mp4`,...(s.id==1&&n==1?['ep1.mp4.mp4','ep1.mp4']:[])];
 async function probe(s,n){if(s.v[n]!==undefined)return s.v[n];let r=false;for(const u of cand(s,n)){try{const x=await fetch(u,{method:'HEAD'});if(x.ok){r=u;break}}catch(e){break}}s.v[n]=r;return r}
 const IMGX=['jpg','jpeg','png','webp','jpg.webp','jpg.jpg','jpeg.jpg','png.png','webp.webp'];
-async function probeImg(s){if(s.img!==undefined)return s.img;let r=false;for(const x of IMGX){const u=`poster/s${s.id}.${x}`;try{const a=await fetch(u,{method:'HEAD'});if(a.ok){r=u;break}}catch(e){break}}s.img=r;return r}
+async function probeImg(s){if(s.img!==undefined)return s.img;let r=false;const L=[];for(const d of ['poster/','']){for(const x of IMGX)L.push(`${d}s${s.id}.${x}`)}for(const u of L){try{const a=await fetch(u,{method:'HEAD'});if(a.ok){r=u;break}}catch(e){break}}s.img=r;return r}
 const st={tab:'home',view:null,fav:new Set(),vip:false,q:'',genre:'Semua',prog:{1:{ep:2,p:.6}}};
 let timer=null,paused=false,startT=0,elapsed=0,toastT=null;
 const $=s=>document.querySelector(s),app=$('#app'),V=$('#view');
