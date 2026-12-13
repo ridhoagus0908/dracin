@@ -125,17 +125,20 @@ nav button{display:flex;flex-direction:column;align-items:center;gap:2px}
 <div id="app"><main id="view"></main><nav id="nav"></nav></div>
 <script>
 const S=[
-{id:1,v:{1:'ep1.mp4.mp4'},t:'CEO yang menyamar',g:'Balas dendam',n:6,c:['#ff4d6d','#3a0f4a'],d:'Karyawan magang yang selalu dihina ternyata pemilik 51% saham perusahaan. Hari rapat direksi itu, semuanya berbalik.',l:['“Perusahaan ini tidak butuh sampah sepertimu.”','“Tuan Lin, saham 51% sudah resmi atas nama Anda.”','“Tidak mungkin… kamu pemegang saham baru?!”','“Mulai hari ini, kamu yang membereskan mejamu.”']},
+{id:1,t:'Pemegang Saham Baru',g:'Balas dendam',n:6,c:['#ff4d6d','#3a0f4a'],d:'Karyawan magang yang selalu dihina ternyata pemilik 51% saham perusahaan. Hari rapat direksi itu, semuanya berbalik.',l:['“Perusahaan ini tidak butuh sampah sepertimu.”','“Tuan Lin, saham 51% sudah resmi atas nama Anda.”','“Tidak mungkin… kamu pemegang saham baru?!”','“Mulai hari ini, kamu yang membereskan mejamu.”']},
 {id:2,t:'Istri Rahasia Sang CEO',g:'Romansa',n:8,c:['#7b2ff7','#f107a3'],d:'Menikah kontrak dengan CEO dingin, ia harus menyembunyikan status itu dari seluruh kantor.',l:['“Jangan jatuh cinta padaku. Itu perjanjiannya.”','“Kenapa cincin itu ada di jarimu?”','“Aku tidak pernah bilang kontrak ini berakhir.”']},
 {id:3,t:'Kembalinya Sang Pendekar',g:'Laga',n:10,c:['#0f9b8e','#0b2545'],d:'Sepuluh tahun menghilang, pendekar terkuat kembali ke desa yang dulu mengusirnya.',l:['“Sepuluh tahun. Kalian masih ingat aku?”','“Pedang itu… tidak mungkin!”','“Aku datang bukan untuk balas dendam.”']},
 {id:4,t:'Bos Kecilku',g:'Komedi',n:7,c:['#ffb703','#d00000'],d:'Anak sembilan tahun mendadak jadi bos besar, dan semua orang dewasa harus menurut.',l:['“Rapat dimulai. Jangan lupa bawa camilan.”','“Siapa yang berani menunda proyekku?”','“Bu, ini bukan permainan. Ini perusahaan.”']},
 {id:5,t:'Cinta di Balik Topeng',g:'Misteri',n:9,c:['#3a86ff','#240046'],d:'Pesta topeng malam itu mempertemukannya dengan pria asing yang ternyata kenal masa lalunya.',l:['“Buka topengmu. Aku ingin melihat wajahmu.”','“Kamu sudah tahu siapa aku sejak awal.”','“Malam itu bukan kebetulan.”']}
 ];
 const FREE=3,DEMO_MS=10000;
+S.forEach(s=>s.v={});
+const cand=(s,n)=>[`video/s${s.id}-e${n}.mp4`,`s${s.id}-e${n}.mp4`,`s${s.id}-e${n}.mp4.mp4`,...(s.id==1&&n==1?['ep1.mp4.mp4','ep1.mp4']:[])];
+async function probe(s,n){if(s.v[n]!==undefined)return s.v[n];let r=false;for(const u of cand(s,n)){try{const x=await fetch(u,{method:'HEAD'});if(x.ok){r=u;break}}catch(e){break}}s.v[n]=r;return r}
 const st={tab:'home',view:null,fav:new Set(),vip:false,q:'',genre:'Semua',prog:{1:{ep:2,p:.6}}};
 let timer=null,paused=false,startT=0,elapsed=0,toastT=null;
 const $=s=>document.querySelector(s),app=$('#app'),V=$('#view');
-const poster=(s,x='')=>`<div class="poster" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})">${s.v?`<video class="pv" src="${s.v[1]}#t=0.5" preload="metadata" muted playsinline></video>`:''}<span>${s.t}</span>${x?`<i class="tag">${x}</i>`:''}</div>`;
+const poster=(s,x='')=>`<div class="poster" style="background:linear-gradient(160deg,${s.c[0]},${s.c[1]})">${s.v[1]?`<video class="pv" src="${s.v[1]}#t=0.5" preload="metadata" muted playsinline></video>`:''}<span>${s.t}</span>${x?`<i class="tag">${x}</i>`:''}</div>`;
 const card=s=>`<button class="card" data-open="${s.id}" aria-label="${s.t}">${poster(s,s.id>=4?'Baru':'')}<small>${s.g} · ${s.n} episode</small></button>`;
 
 function nav(){
@@ -178,6 +181,7 @@ function detail(id){
 function play(id,n){
   const s=S.find(x=>x.id===id);
   if(n>FREE&&!st.vip){return vipModal(id,n)}
+  if(s.v[n]===undefined){probe(s,n).then(()=>play(id,n));return}
   stop();st.view={t:'play',id,n};paused=false;elapsed=0;
   let el=$('#player');if(!el){el=document.createElement('div');el.id='player';app.appendChild(el)}
   el.className='player';el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Ketuk untuk jeda atau lanjut');
@@ -233,6 +237,7 @@ mb.onclick=()=>setMode(mode==='mobile'?'desktop':'mobile');
 addEventListener('resize',()=>{if(innerWidth<700&&mode!=='mobile')setMode('mobile')});
 setMode(mode);
 render();
+S.forEach(s=>probe(s,1).then(u=>{if(u&&st.tab==='home')render()}));
 </script>
 </body>
 </html>
